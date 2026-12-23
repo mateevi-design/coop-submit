@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>วิชาสหกิจศึกษา — อาจารย์</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Sarabun,sans-serif;background:linear-gradient(135deg,#1E3A8A,#2563EB 55%,#F59E0B)}
+.c{background:#fff;border-radius:22px;padding:28px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,40,.3);text-align:center}
+h1{font-family:Prompt,sans-serif;font-size:21px;margin:8px 0 2px;color:#1E3A8A}p{color:#555;font-size:14px;margin:0 0 16px}
+label{display:block;text-align:left;font-size:14px;font-weight:600;color:#333;margin-bottom:6px}
+input{width:100%;font:inherit;font-size:16px;padding:12px;border:1.5px solid #d6dbea;border-radius:12px}input:focus{outline:none;border-color:#2563EB}
+.otp{letter-spacing:10px;text-align:center;font-size:24px;font-weight:700}
+button{width:100%;margin-top:12px;border:0;border-radius:12px;padding:12px;font:600 16px Prompt,sans-serif;background:#1E3A8A;color:#fff;cursor:pointer}
+button:disabled{opacity:.55}.l{background:none;color:#2563EB;font-size:14px;margin-top:6px}.e{color:#b91c1c;font-size:14px;min-height:20px;margin-top:8px}
+.logo{width:60px;height:60px;border-radius:18px;margin:0 auto;display:grid;place-items:center;font-size:28px;background:#EEF2FF}.h{display:none}
+.n{font-size:12.5px;color:#777;margin-top:14px}</style><script>
+window.COOP_API="https://script.google.com/macros/s/AKfycbxKaMalUGR8ttxRoh36mocTxUwQlHyqy6B1QPMvbFrYBJsUt8Tk84RM1UuI4q1Z4ncP/exec";
+window.coopTok=function(){try{var t=localStorage.getItem("coop_t_tok")||"";var p=JSON.parse(localStorage.getItem("coop_t_me")||"{}");
+  if(!t||!p.exp||p.exp<Date.now()+60000)return null;return {token:t,email:p.email};}catch(e){return null}};
+window.coopLogout=function(){try{localStorage.removeItem("coop_t_tok");localStorage.removeItem("coop_t_me")}catch(e){}location.replace("./");};
+</script></head><body>
+<main class="c"><div class="logo">🎓</div><h1>วิชาสหกิจศึกษา</h1><p>หน้าอาจารย์ · LAS มหาวิทยาลัยศรีปทุม</p>
+<div id="s1"><label for="em">อีเมลอาจารย์</label><input id="em" type="email" placeholder="name@spu.ac.th" autocomplete="email"><button id="b1">ส่งรหัสเข้าใช้ทางอีเมล</button></div>
+<div id="s2" class="h"><p id="sent"></p><label for="cd">รหัส 6 หลักจากอีเมล</label><input id="cd" class="otp" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code">
+<button id="b2">เข้าสู่ระบบ</button><button class="l" id="bk">เปลี่ยนอีเมล / ขอรหัสใหม่</button></div>
+<div class="e" id="er" role="alert"></div><div class="n">ไม่ต้องล็อกอิน Google · ใช้ได้ทุกเครื่อง · เข้าแล้วจำไว้ 12 ชั่วโมง</div></main>
+<script>(function(){
+if(window.coopTok()){location.replace("app.html");return;}
+var $=function(i){return document.getElementById(i)};
+try{var se=localStorage.getItem("coop_t_email");if(se)$("em").value=se}catch(x){}
+function fail(m){$("er").textContent=m||"เชื่อมต่อระบบไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่";$("b1").disabled=false;$("b2").disabled=false;$("b1").textContent="ส่งรหัสเข้าใช้ทางอีเมล";$("b2").textContent="เข้าสู่ระบบ";}
+function call(body,ok){$("er").textContent="";
+  fetch(window.COOP_API,{method:"POST",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action:"tOtp"},body))})
+  .then(function(r){return r.json()}).then(function(r){if(r&&r.ok)ok(r);else fail(r&&r.error)}).catch(function(){fail()});}
+$("b1").onclick=function(){var e=$("em").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return fail("กรุณากรอกอีเมลให้ถูกต้อง");
+  $("b1").disabled=true;$("b1").textContent="กำลังส่งรหัส…";
+  call({step:"request",email:e},function(){try{localStorage.setItem("coop_t_email",e)}catch(x){}$("sent").textContent="ส่งรหัส 6 หลักไปที่ "+e+" แล้ว (ดูในกล่องจดหมาย/สแปม)";
+  $("s1").className="h";$("s2").className="";fail("");$("er").textContent="";$("cd").focus()})};
+$("b2").onclick=function(){var c=$("cd").value.trim();if(!/^\d{6}$/.test(c))return fail("กรุณากรอกรหัส 6 หลัก");
+  $("b2").disabled=true;$("b2").textContent="กำลังตรวจรหัส…";
+  call({step:"verify",email:$("em").value.trim().toLowerCase(),code:c},function(r){
+    var exp=0;try{exp=Number(atob(r.token.split(".")[0].replace(/-/g,"+").replace(/_/g,"/")).split("|")[1])}catch(x){}
+    try{localStorage.setItem("coop_t_tok",r.token);localStorage.setItem("coop_t_me",JSON.stringify({email:r.email,exp:exp||Date.now()+11*3600e3}))}catch(x){}
+    location.replace("app.html")})};
+$("bk").onclick=function(){$("s2").className="h";$("s1").className="";$("cd").value="";$("er").textContent=""};
+$("em").onkeydown=function(e){if(e.key==="Enter")$("b1").click()};$("cd").onkeydown=function(e){if(e.key==="Enter")$("b2").click()};
+})();</script></body></html>
