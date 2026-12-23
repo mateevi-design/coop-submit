@@ -20,6 +20,7 @@
   .badge i{width:6px;height:6px;border-radius:99px;display:inline-block}
   :focus-visible{outline:2px solid #F97316;outline-offset:2px}
 </style>
+<style>.border-amber-300{border-color:#fcd34d}.bg-amber-50\/40{background-color:rgba(255,251,235,.4)}.text-amber-900{color:#78350f}.min-h-\[72px\]{min-height:72px}.text-brand-600{color:#2563eb}</style>
 </head>
 <script>window.COOP_API_URL="https://script.google.com/macros/s/AKfycbxKaMalUGR8ttxRoh36mocTxUwQlHyqy6B1QPMvbFrYBJsUt8Tk84RM1UuI4q1Z4ncP/exec";</script>
 <body class="bg-slate-50 text-slate-800 antialiased">
@@ -128,9 +129,87 @@ function supCard(){
       ${tel?`<a class="btn btn-g btn-sm" href="tel:${tel}">📞 ${esc(sv.contact.name||"อาจารย์นิเทศ")} ${esc(sv.contact.phone)}</a>`:""}</div></div>`;
 }
 
+/* ---------- ข้อมูลการฝึกงาน (ใช้จัดอาจารย์ที่ปรึกษาและนัดนิเทศ) ---------- */
+const WEEKLY_NOTE=`<div class="mt-3 rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900"><b>หมายเหตุ:</b> นักศึกษาทุกคนต้องรายงานผลการฝึกงานรายสัปดาห์</div>`;
+let INTERN_ASKED=false;
+function internCard(){
+  if(ME.intern===undefined) return "";   // เซิร์ฟเวอร์รุ่นเก่ายังไม่รองรับ
+  const d=ME.intern;
+  if(!d||!d.complete) return `<div class="card mt-4 p-5 border-2 border-amber-300 bg-amber-50/40">
+    <div class="flex items-start gap-3"><span class="text-2xl">📝</span><div class="flex-1">
+      <h2 class="font-semibold text-brand-800">กรอกข้อมูลการฝึกงาน <span class="text-red-600">(จำเป็น)</span></h2>
+      <p class="text-sm text-slate-600">ใช้จัดอาจารย์ที่ปรึกษาและนัดวันนิเทศ · ใช้เวลาประมาณ 2 นาที</p>
+      <button class="btn btn-a mt-3" onclick="internForm()">กรอกข้อมูลเลย →</button></div></div>${accRow()}${WEEKLY_NOTE}</div>`;
+  const map=d.map_url||(d.lat!==""?`https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}`:"");
+  return `<div class="card mt-4 p-5">
+    <div class="flex items-start justify-between gap-2"><div class="flex items-center gap-2"><span class="text-2xl">🏢</span><h2 class="font-semibold text-brand-800">ข้อมูลการฝึกงานของฉัน</h2></div>
+      <button class="btn btn-g btn-sm" onclick="internForm()">แก้ไข</button></div>
+    <div class="mt-2 text-sm"><div class="font-semibold">${esc(d.company_name)}</div><div class="text-slate-500">${esc(d.company_address)} จ.${esc(d.province)}</div>
+      <div class="mt-1">พี่เลี้ยง: ${esc(d.mentor_name)} (${esc(d.mentor_position)}) · เวลางาน ${esc(d.work_start)}–${esc(d.work_end)} น.</div>
+      ${map?`<a class="underline text-brand-600 text-xs" target="_blank" rel="noopener" href="${esc(map)}">📍 ดูพิกัดบนแผนที่</a>`:""}
+      <div class="text-[11px] text-slate-400 mt-1">บันทึกล่าสุด ${fmt(d.updated_at)}</div></div>${accRow()}${WEEKLY_NOTE}</div>`;
+}
+const fld=(id,label,o={})=>`<label class="block text-sm font-semibold mt-3" for="${id}">${label}</label>
+  ${o.area?`<textarea id="${id}" class="inp mt-1 min-h-[72px]" placeholder="${o.ph||""}">${esc(o.v)}</textarea>`
+  :`<input id="${id}" class="inp mt-1" type="${o.type||"text"}" ${o.im?`inputmode="${o.im}"`:""} ${o.ac?`autocomplete="${o.ac}"`:""} placeholder="${o.ph||""}" value="${esc(o.v)}">`}
+  ${o.hint?`<div class="text-[11px] text-slate-500 mt-0.5">${o.hint}</div>`:""}`;
+const PROVINCES="กรุงเทพมหานคร กระบี่ กาญจนบุรี กาฬสินธุ์ กำแพงเพชร ขอนแก่น จันทบุรี ฉะเชิงเทรา ชลบุรี ชัยนาท ชัยภูมิ ชุมพร เชียงราย เชียงใหม่ ตรัง ตราด ตาก นครนายก นครปฐม นครพนม นครราชสีมา นครศรีธรรมราช นครสวรรค์ นนทบุรี นราธิวาส น่าน บึงกาฬ บุรีรัมย์ ปทุมธานี ประจวบคีรีขันธ์ ปราจีนบุรี ปัตตานี พระนครศรีอยุธยา พะเยา พังงา พัทลุง พิจิตร พิษณุโลก เพชรบุรี เพชรบูรณ์ แพร่ ภูเก็ต มหาสารคาม มุกดาหาร แม่ฮ่องสอน ยโสธร ยะลา ร้อยเอ็ด ระนอง ระยอง ราชบุรี ลพบุรี ลำปาง ลำพูน เลย ศรีสะเกษ สกลนคร สงขลา สตูล สมุทรปราการ สมุทรสงคราม สมุทรสาคร สระแก้ว สระบุรี สิงห์บุรี สุโขทัย สุพรรณบุรี สุราษฎร์ธานี สุรินทร์ หนองคาย หนองบัวลำภู อ่างทอง อำนาจเจริญ อุดรธานี อุตรดิตถ์ อุทัยธานี อุบลราชธานี".split(" ");
+const DFT=`<a class="underline text-brand-600" target="_blank" rel="noopener" href="https://www.dataforthai.com/business">dataforthai.com/business</a>`;
+const accItem=()=>ME.items.find(i=>/ใบตอบรับ/.test(i.label));
+function accRow(){ const it=accItem(); if(!it) return "";
+  const c=it.current;
+  return `<div class="mt-3 rounded-xl ${c?"bg-emerald-50":"bg-slate-50"} p-3 text-sm flex items-center justify-between gap-2">
+    <div><div class="font-semibold">📎 ใบตอบรับสถานประกอบการ (ที่กำลังปฏิบัติงานอยู่ปัจจุบัน)</div>
+      <div class="text-xs ${c?"text-emerald-700":"text-red-600"}">${c?"✓ แนบแล้ว "+fmt(c.received_at):"ยังไม่ได้แนบ"}</div></div>
+    ${it.can_submit?`<button class="btn ${c?"btn-g":"btn-a"} btn-sm shrink-0" onclick="closeModal();choose(${it.item_no})">${c?"แนบใหม่":"แนบไฟล์"}</button>`:""}</div>`; }
+function internForm(){
+  INTERN_ASKED=true;
+  const d=ME.intern||{}, loc=d.lat!==undefined&&d.lat!==""?`${d.lat}, ${d.lng}`:(d.map_url||"");
+  openModal("ข้อมูลการฝึกงาน",`<p class="text-sm text-slate-600">ช่องที่มี <span class="text-red-600">*</span> ต้องกรอก · แก้ไขภายหลังได้เสมอ</p>
+    <div class="rounded-xl bg-slate-50 p-3 mt-3"><div class="text-xs font-semibold text-brand-700">ข้อมูลของฉัน</div>
+      ${fld("in-phone",'เบอร์โทรของฉัน <span class="text-red-600">*</span>',{type:"tel",im:"tel",ac:"tel",ph:"0812345678",v:d.phone})}</div>
+    <div class="rounded-xl bg-slate-50 p-3 mt-3"><div class="text-xs font-semibold text-brand-700">สถานประกอบการที่ไปฝึกปฏิบัติสหกิจ</div>
+      ${fld("in-cname",'ชื่อสถานประกอบการ <span class="text-red-600">*</span>',{ph:"เช่น บริษัท เอบีซี โลจิสติกส์ จำกัด",v:d.company_name,hint:"ค้นหาชื่อที่ถูกต้องได้จาก "+DFT})}
+      ${fld("in-addr",'ที่อยู่สถานประกอบการ <span class="text-red-600">*</span>',{area:1,ph:"เลขที่ ถนน แขวง/ตำบล เขต/อำเภอ",v:d.company_address,hint:"ค้นหาที่อยู่ที่ถูกต้องได้จาก "+DFT})}
+      <label class="block text-sm font-semibold mt-3" for="in-prov">จังหวัดสถานประกอบการ <span class="text-red-600">*</span></label>
+      <select id="in-prov" class="inp mt-1"><option value="">— เลือกจังหวัด —</option>${PROVINCES.map(p=>`<option ${d.province===p?"selected":""}>${p}</option>`).join("")}</select>
+      ${fld("in-loc",'พิกัด <span class="text-red-600">*</span>',{ph:"วางลิงก์ Google Maps หรือ 13.87, 100.58",v:loc,hint:"เปิด Google Maps → ค้นหาบริษัท → แชร์ → คัดลอกลิงก์ แล้ววางที่นี่"})}
+      <button type="button" class="btn btn-g btn-sm mt-2" onclick="useHere()">📍 ใช้ตำแหน่งปัจจุบัน (กดตอนอยู่ที่บริษัท)</button>
+      <div class="grid grid-cols-2 gap-3">
+        <div>${fld("in-start",'เวลาเข้างาน <span class="text-red-600">*</span>',{type:"time",v:d.work_start||"08:30"})}</div>
+        <div>${fld("in-end",'เวลาเลิกงาน <span class="text-red-600">*</span>',{type:"time",v:d.work_end||"17:30"})}</div></div></div>
+    <div class="rounded-xl bg-slate-50 p-3 mt-3"><div class="text-xs font-semibold text-brand-700">พนักงานที่ปรึกษา หรือ พี่เลี้ยง</div>
+      ${fld("in-mname",'ชื่อ-นามสกุล <span class="text-red-600">*</span>',{ph:"เช่น นางสาวสมใจ ใจดี",v:d.mentor_name})}
+      ${fld("in-mpos",'ตำแหน่ง <span class="text-red-600">*</span>',{ph:"เช่น หัวหน้าแผนกคลังสินค้า",v:d.mentor_position})}
+      ${fld("in-mphone",'เบอร์โทรศัพท์ <span class="text-red-600">*</span>',{type:"tel",im:"tel",ph:"0812345678",v:d.mentor_phone})}
+      ${fld("in-mmail",'อีเมล (ที่ใช้ทำแบบประเมิน) <span class="text-red-600">*</span>',{type:"email",im:"email",ph:"name@company.com",v:d.mentor_email,hint:"ระบบจะส่งแบบประเมินไปที่อีเมลนี้ กรุณาตรวจให้ถูกต้อง"})}</div>
+    ${accRow()}
+    <p id="in-err" class="text-sm text-red-600 mt-3 hidden" role="alert"></p>${WEEKLY_NOTE}`,
+    `<button class="btn btn-g" onclick="closeModal()">ไว้ทีหลัง</button><button id="in-save" class="btn btn-p" onclick="saveIntern()">บันทึก</button>`);
+}
+function useHere(){
+  const e=$("#in-err"); e.classList.add("hidden");
+  if(!navigator.geolocation){ e.textContent="เครื่องนี้หาตำแหน่งไม่ได้ กรุณาวางลิงก์ Google Maps แทน"; e.classList.remove("hidden"); return; }
+  toast("กำลังหาตำแหน่ง… กด “อนุญาต” ถ้าเครื่องถาม");
+  navigator.geolocation.getCurrentPosition(p=>{ $("#in-loc").value=`${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}`; toast("ได้พิกัดแล้ว","success"); },
+    ()=>{ e.textContent="หาตำแหน่งไม่ได้ (อาจไม่ได้กดอนุญาต) กรุณาวางลิงก์ Google Maps แทน"; e.classList.remove("hidden"); },{enableHighAccuracy:true,timeout:15000});
+}
+async function saveIntern(){
+  const v=(id)=>($("#"+id).value||"").trim(), e=$("#in-err"), b=$("#in-save");
+  const d={phone:v("in-phone"),mentor_name:v("in-mname"),mentor_position:v("in-mpos"),mentor_phone:v("in-mphone"),mentor_email:v("in-mmail"),
+    company_name:v("in-cname"),company_address:v("in-addr"),province:v("in-prov"),location:v("in-loc"),work_start:v("in-start"),work_end:v("in-end")};
+  const miss=[["phone","เบอร์โทรของฉัน"],["mentor_name","ชื่อพี่เลี้ยง"],["mentor_position","ตำแหน่งพี่เลี้ยง"],["mentor_phone","เบอร์โทรพี่เลี้ยง"],["mentor_email","อีเมลพี่เลี้ยง"],
+    ["company_name","ชื่อสถานประกอบการ"],["company_address","ที่อยู่"],["province","จังหวัด"],["location","พิกัด"],["work_start","เวลาเข้างาน"],["work_end","เวลาเลิกงาน"]].filter(([k])=>!d[k]).map(x=>x[1]);
+  if(miss.length){ e.textContent="ยังไม่ได้กรอก: "+miss.join(", "); e.classList.remove("hidden"); return; }
+  e.classList.add("hidden"); b.disabled=true; b.textContent="กำลังบันทึก…";
+  try{ ME.intern=await run("sSaveIntern",d); cacheSet(ME); closeModal(); render(); toast("บันทึกข้อมูลการฝึกงานแล้ว","success"); }
+  catch(err){ e.textContent=err.message; e.classList.remove("hidden"); b.disabled=false; b.textContent="บันทึก"; }
+}
+
 function render(){
   $("#b-out").classList.remove("hidden");
   const s=ME.student, done=ME.items.filter(i=>i.current).length, late=ME.due&&new Date()>new Date(ME.due);
+  if(ME.intern!==undefined&&!INTERN_ASKED&&!(ME.intern&&ME.intern.complete)&&!busy) setTimeout(()=>{ if(!INTERN_ASKED&&!modalOpen()) internForm(); },400);
   $("#app").innerHTML=`
   <div class="card p-5">
     <div class="flex flex-wrap items-start justify-between gap-2">
@@ -146,6 +225,7 @@ function render(){
         <div class="h-2 rounded-full bg-slate-200 mt-1.5 overflow-hidden"><div class="h-full bg-accent-500" style="width:${done/ME.items.length*100}%"></div></div></div>
     </div>
   </div>
+  ${internCard()}
   ${supCard()}
   <div class="card mt-4 p-4 text-sm flex items-start gap-3"><span class="text-2xl">🔒</span><div class="min-w-0">
     <div class="font-semibold">ไฟล์ส่งตรงถึงอาจารย์</div>

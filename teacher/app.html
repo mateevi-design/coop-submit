@@ -127,8 +127,9 @@ function render(){
   const kpis=[["total","\u0e19\u0e31\u0e01\u0e28\u0e36\u0e01\u0e29\u0e32\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14",k.total,"text-brand-700"],["complete","\u0e2a\u0e48\u0e07\u0e04\u0e23\u0e1a\u0e17\u0e38\u0e01\u0e23\u0e32\u0e22\u0e01\u0e32\u0e23",k.complete,"text-emerald-600"],
     ["partial","\u0e2a\u0e48\u0e07\u0e44\u0e21\u0e48\u0e04\u0e23\u0e1a",k.partial,"text-pink-600"],["not","\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e2a\u0e48\u0e07",k.not,"text-red-600"],["pending","\u0e21\u0e35\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\u0e23\u0e2d\u0e15\u0e23\u0e27\u0e08",k.pending,"text-blue-700"],
     ["reviewed","\u0e15\u0e23\u0e27\u0e08\u0e41\u0e25\u0e49\u0e27\u0e04\u0e23\u0e1a",k.reviewed,"text-indigo-600"]];
+  kpis.push(["nointern","ยังไม่กรอกข้อมูลฝึกงาน",rows.filter(r=>!internDone(r.student_code)).length,"text-accent-600"]);
   if(k.issue) kpis.push(["issue","\u0e44\u0e1f\u0e25\u0e4c\u0e21\u0e35\u0e1b\u0e31\u0e0d\u0e2b\u0e32",k.issue,"text-red-700"]);
-  window.MATCH=(r,f)=>!f||f==="total"||(f==="complete"&&r.n===r.t)||(f==="partial"&&r.status==="partial")||(f==="not"&&r.status==="not_submitted")||(f==="pending"&&r.pending)||(f==="reviewed"&&r.status==="reviewed")||(f==="returned"&&r.status==="returned")||(f==="issue"&&r.issue);
+  window.MATCH=(r,f)=>!f||f==="total"||(f==="complete"&&r.n===r.t)||(f==="partial"&&r.status==="partial")||(f==="not"&&r.status==="not_submitted")||(f==="pending"&&r.pending)||(f==="reviewed"&&r.status==="reviewed")||(f==="returned"&&r.status==="returned")||(f==="issue"&&r.issue)||(f==="nointern"&&!internDone(r.student_code));
   const q=V.q.toLowerCase(), shown=rows.filter(r=>MATCH(r,V.filter)&&(!q||`${r.roster_no} ${r.student_code} ${r.name} ${r.email}`.toLowerCase().includes(q)));
   const all=V.course==="ALL", c=all?null:courseOf(V.course);
   $("#app").innerHTML=modeBar()+`
@@ -179,6 +180,7 @@ function openPackage(code){
   openModal(`\u0e40\u0e25\u0e02\u0e17\u0e35\u0e48 ${s.roster_no} \u00b7 ${s.student_code} ${s.name}`,`
     <div class="flex gap-1 flex-wrap mb-1">${badge(p.status)}${p.pending?badge("pending"):""}</div>
     <div class="text-xs text-slate-500 mb-2">${esc(s.course)} \u00b7 ${esc(s.program)}${s.advisor_name?` \u00b7 \u0e17\u0e35\u0e48\u0e1b\u0e23\u0e36\u0e01\u0e29\u0e32: ${esc(s.advisor_name)}`:""} \u00b7 \u0e1a\u0e31\u0e0d\u0e0a\u0e35: ${s.email?esc(s.email)+(s.bind_method==="manual"?" (\u0e19\u0e31\u0e01\u0e28\u0e36\u0e01\u0e29\u0e32\u0e22\u0e37\u0e19\u0e22\u0e31\u0e19\u0e40\u0e2d\u0e07)":""):"\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e40\u0e02\u0e49\u0e32\u0e2a\u0e39\u0e48\u0e23\u0e30\u0e1a\u0e1a"}${s.folder_id?` \u00b7 <a class="underline text-brand-600" target="_blank" href="https://drive.google.com/drive/folders/${s.folder_id}">\u0e40\u0e1b\u0e34\u0e14\u0e42\u0e1f\u0e25\u0e40\u0e14\u0e2d\u0e23\u0e4c \u2197</a>`:""}</div>
+    ${internBox(code)}
     ${p.n?`<div class="rounded-xl bg-brand-50 p-3 mb-2">
       <div class="flex flex-wrap items-center gap-2">
         <label class="flex items-center gap-2 text-sm font-semibold text-brand-800 mr-auto"><input type="checkbox" id="pk-all" class="h-5 w-5" onchange="document.querySelectorAll('.pk-cb').forEach(x=>x.checked=this.checked)"> \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14 (${p.n} \u0e0a\u0e34\u0e49\u0e19)</label>
@@ -289,6 +291,7 @@ function moreMenu(){
     ${one?`<button class="btn btn-g justify-start" onclick="editDue('${V.course}')">\u0e01\u0e33\u0e2b\u0e19\u0e14\u0e2a\u0e48\u0e07 ${V.course}</button><button class="btn btn-g justify-start" onclick="itemSettings('${V.course}')">\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23\u0e17\u0e35\u0e48 ${V.course} \u0e15\u0e49\u0e2d\u0e07\u0e2a\u0e48\u0e07</button>`:`<p class="text-xs text-slate-500">\u0e01\u0e33\u0e2b\u0e19\u0e14\u0e2a\u0e48\u0e07\u0e41\u0e25\u0e30\u0e23\u0e32\u0e22\u0e01\u0e32\u0e23\u0e40\u0e2d\u0e01\u0e2a\u0e32\u0e23 \u0e15\u0e31\u0e49\u0e07\u0e43\u0e19\u0e41\u0e17\u0e47\u0e1a\u0e02\u0e2d\u0e07\u0e41\u0e15\u0e48\u0e25\u0e30\u0e27\u0e34\u0e0a\u0e32</p>`}
     <button class="btn btn-g justify-start" onclick="advisorSheets()">\u0e0a\u0e35\u0e15\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e2d\u0e32\u0e08\u0e32\u0e23\u0e22\u0e4c\u0e17\u0e35\u0e48\u0e1b\u0e23\u0e36\u0e01\u0e29\u0e32</button>
     <button class="btn btn-g justify-start" onclick="copyReport()">\u0e04\u0e31\u0e14\u0e25\u0e2d\u0e01\u0e23\u0e32\u0e22\u0e07\u0e32\u0e19 (\u0e27\u0e32\u0e07\u0e43\u0e19 Excel/Sheets)</button>
+    <button class="btn btn-g justify-start" onclick="copyIntern()">คัดลอกข้อมูลการฝึกงาน (จัดที่ปรึกษา/นัดนิเทศ)</button>
     <a class="btn btn-g justify-start" href="${D.sheet_url}" target="_blank">\u0e40\u0e1b\u0e34\u0e14 Google Sheets \u0e10\u0e32\u0e19\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25</a>
     <button class="btn btn-g justify-start" onclick="closeModal();load()">\u0e42\u0e2b\u0e25\u0e14\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e43\u0e2b\u0e21\u0e48</button></div>`);
 }
@@ -308,6 +311,29 @@ async function buildAdvisor(){
   const b=$("#adv-go"); b.disabled=true; b.textContent="\u0e01\u0e33\u0e25\u0e31\u0e07\u0e2a\u0e23\u0e49\u0e32\u0e07/\u0e2d\u0e31\u0e1b\u0e40\u0e14\u0e15\u2026";
   try{ const r=await run("tBuildAdvisorSheets"); await load(); advisorSheets(); toast(`\u0e2d\u0e31\u0e1b\u0e40\u0e14\u0e15\u0e0a\u0e35\u0e15\u0e2d\u0e32\u0e08\u0e32\u0e23\u0e22\u0e4c\u0e17\u0e35\u0e48\u0e1b\u0e23\u0e36\u0e01\u0e29\u0e32 ${r.length} \u0e04\u0e19\u0e41\u0e25\u0e49\u0e27`,"success"); }
   catch(e){ $("#adv-out").innerHTML=`<span class="text-red-600">${esc(e.message)}</span>`; b.disabled=false; b.textContent="\u0e25\u0e2d\u0e07\u0e43\u0e2b\u0e21\u0e48"; }
+}
+/* ======================= ข้อมูลการฝึกงาน (นักศึกษากรอก) ======================= */
+const internOf=(code)=>(D.intern||[]).find(r=>String(r.student_code)===String(code));
+const internDone=(code)=>{const r=internOf(code);return !!(r&&r.complete);};
+const telA=(p)=>{const d=String(p||"").replace(/\D/g,"");return d?`<a class="underline text-brand-600" href="tel:${d}">${esc(phoneFmt(d))}</a>`:"-";};
+function internBox(code){
+  const d=internOf(code);
+  if(!d) return `<div class="rounded-xl bg-amber-50 p-3 mb-2 text-sm text-amber-800">📝 นักศึกษายังไม่ได้กรอกข้อมูลการฝึกงาน</div>`;
+  const map=d.map_url||(d.lat!==""?`https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}`:"");
+  return `<details class="rounded-xl bg-slate-50 p-3 mb-2 text-sm" open><summary class="font-semibold text-brand-800 cursor-pointer">🏢 ข้อมูลการฝึกงาน${d.complete?"":' <span class="text-amber-700">(ยังไม่ครบ)</span>'}</summary>
+    <div class="mt-2 grid gap-1">
+      <div><b>${esc(d.company_name)}</b></div>
+      <div class="text-slate-600">${esc(d.company_address)}${d.province?" จ."+esc(d.province):""}${map?` · <a class="underline text-brand-600" target="_blank" rel="noopener" href="${esc(map)}">📍 แผนที่</a>`:""}</div>
+      <div>เวลางาน ${esc(d.work_start)}–${esc(d.work_end)} น. · โทรนักศึกษา ${telA(d.phone)}</div>
+      <div>พี่เลี้ยง: ${esc(d.mentor_name)} (${esc(d.mentor_position)}) · ${telA(d.mentor_phone)} · <a class="underline text-brand-600" href="mailto:${esc(d.mentor_email)}">${esc(d.mentor_email)}</a></div>
+      <div class="text-[11px] text-slate-400">อัปเดต ${fmt(d.updated_at)}</div></div></details>`;
+}
+async function copyIntern(){
+  const head=["รายวิชา","เลขที่","รหัสนักศึกษา","ชื่อ-นามสกุล","อาจารย์ที่ปรึกษา","เบอร์นักศึกษา","สถานประกอบการ","ที่อยู่","จังหวัด","ละติจูด","ลองจิจูด","ลิงก์แผนที่","เวลาเข้างาน","เวลาเลิกงาน","พี่เลี้ยง","ตำแหน่งพี่เลี้ยง","เบอร์พี่เลี้ยง","อีเมลพี่เลี้ยง","อัปเดต"];
+  const cl=(v)=>String(v??"").replace(/[\t\n\r]+/g," ");
+  const lines=[head.join("\t"),...inView().map(s=>{const d=internOf(s.student_code)||{};return [s.course,s.roster_no,s.student_code,s.name,s.advisor_name,d.phone,d.company_name,d.company_address,d.province,d.lat,d.lng,d.map_url,d.work_start,d.work_end,d.mentor_name,d.mentor_position,d.mentor_phone,d.mentor_email,d.updated_at?fmt(d.updated_at):""].map(cl).join("\t");})];
+  try{ await navigator.clipboard.writeText(lines.join("\n")); toast("คัดลอกแล้ว วางใน Excel/Sheets ได้เลย","success"); closeModal(); }
+  catch(e){ openModal("คัดลอกข้อมูลการฝึกงาน",`<textarea class="inp font-mono text-xs h-60">${esc(lines.join("\n"))}</textarea>`); }
 }
 async function copyReport(){
   const its=V.course==="ALL"?null:itemsOf(V.course);
